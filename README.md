@@ -1,24 +1,8 @@
 # rbinfer
 
-A Python library for **Relative Belief (RB) inference** in Poisson signal-plus-background counting experiments, implementing the Evans (2015) framework.
+A Python library for **Relative Belief (RB) inference** in Poisson signal-plus-background counting experiments.
 
 The library covers the full workflow: prior elicitation → experimental design (sample size calculation) → prior-data conflict checking → RB ratio computation → plausible intervals → bias-in-favor / bias-against.
-
-## Citation
-
-If you use `rbinfer` or the analysis scripts in your research, please cite our paper:
-
-```bibtex
-@misc{evans2026confidencestatisticalevidencerelative,
-      title={Confidence, Statistical Evidence and Relative Belief with Applications to a Problem in Particle Physics}, 
-      author={Michael Evans and Siqi Zheng},
-      year={2026},
-      eprint={2606.10256},
-      archivePrefix={arXiv},
-      primaryClass={physics.data-an},
-      url={https://arxiv.org/abs/2606.10256}, 
-}
-```
 
 ---
 
@@ -100,7 +84,7 @@ $$T \mid \lambda, b \sim \text{Poisson}\bigl(n \cdot (\lambda + b)\bigr), \quad 
 
 ### Relative Belief Ratio
 
-The core identity (Evans 2015):
+The core identity:
 
 $$\text{RB}(\lambda \mid t) = \frac{\pi(\lambda \mid t)}{\pi(\lambda)}$$
 
@@ -124,8 +108,6 @@ That is, the posterior probability of the true value of $\lambda$ has a relative
 When there is evidence against the value $\lambda_0$, then a __small__ value of strength indicates a large belief that the true value of $\lambda$ is in the set $\{\lambda : \text{RB}(\lambda \mid t) \leq \text{RB}(\lambda_0 \mid t)\}$ and so there is __strong__ evidence against $\lambda_0$. 
 
 When there is evidence in favor of the value $\lambda_0$, then a __small__ value of strength indicates a large belief that the true value of $\lambda$ is in the set $\{\lambda : \text{RB}(\lambda \mid t) \leq \text{RB}(\lambda_0 \mid t)\}$ and so there is __weak__ evidence in favor of $\lambda_0$.
-
-A discussion about Bayesian Hypothesis Testing can be found here: https://siqi-zheng.github.io/blog/rb-inference-1
  
 ### Bias-in-Favor and Bias-Against
 
@@ -202,8 +184,4 @@ python "scripts/example 3.1.py"
 
 > **Note:** `winreg` (used in `_compat.py` for `find_rscript`) to run the r script `run_fcci.R` is a Windows standard library module and is not listed as a pip dependency.
 
----
 
-## Reference
-
-Evans, M. (2015). *Measuring Statistical Evidence Using Relative Belief*. CRC Press / Chapman & Hall. ISBN 978-1-4822-1826-2.
