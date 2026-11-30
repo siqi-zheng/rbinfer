@@ -2,6 +2,10 @@ import numpy as np
 from scipy.stats import poisson, nbinom
 from scipy.special import logsumexp
 
+import numpy as np
+from scipy.stats import poisson, nbinom
+from scipy.special import logsumexp
+
 def _log_lik(t, lambda_val, b, n_sample):
     """Log-likelihood of observing t given lambda, b, and n_sample."""
     mu = n_sample * (lambda_val + b)

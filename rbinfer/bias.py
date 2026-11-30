@@ -186,3 +186,4 @@ def _worker_baga(args):
         lambda_0, alpha, scale, b, n_sample, t_max=t_max
     )
     return lambda_0, baga
+

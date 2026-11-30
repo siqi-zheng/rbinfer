@@ -7,7 +7,7 @@ from ._likelihoods import _log_prior_pred, _log_prior_pred_vb
 def _log_cdf_pred(t_obs, alpha, scale, b, n_sample):
     """
     Exact log CDF log(P(T <= t_obs)) using logsumexp.
-    T = Z + Y, so P(T <= t) = \sum P(Z = k) * P(Y <= t - k)
+    T = Z + Y, so P(T <= t) = sum P(Z = k) * P(Y <= t - k)
     """
     p = 1.0 / (1.0 + n_sample * scale)
     mu_b = n_sample * b
@@ -60,7 +60,7 @@ def check_prior_data_conflict_nuisance_exact(t_obs, alpha, scale, b, n_sample):
 def _log_cdf_pred_vb(t_obs, alpha_lam, scale_lam, alpha_b, scale_b, n_sample):
     """
     Exact log CDF log(P(T <= t_obs)) using NB ⊛ NB convolution.
-    T = Z_lam + Z_b, so P(T <= t) = \sum_{k=0}^t P(Z_lam = k) * P(Z_b <= t - k)
+    T = Z_lam + Z_b, so P(T <= t) = sum_{k=0}^t P(Z_lam = k) * P(Z_b <= t - k)
     """
     p_lam = 1.0 / (1.0 + n_sample * scale_lam)
     p_b   = 1.0 / (1.0 + n_sample * scale_b)

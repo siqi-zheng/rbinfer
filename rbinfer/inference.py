@@ -9,7 +9,7 @@ from ._likelihoods import (
     _log_prior_pred_vb
 )
 
-def auto_lambda_max(alpha: float, scale: float,
+def _auto_lambda_max(alpha: float, scale: float,
                      t: int, n_sample: float,
                      factor: float = 8.0) -> float:
     """
@@ -142,7 +142,6 @@ def rb_ratio_fixed_b(
     )
     return np.exp(log_rb), float(log_m_t)
 
-
 def rb_plausible_interval_fixed_b(
     t: int,
     alpha: float, scale: float,
@@ -181,14 +180,14 @@ def rb_plausible_interval_fixed_b(
     dict with keys
       "interval"        : (lower, upper)  plausible interval
       "rb_estimate"     : float           λ at argmax RB  (= MLE)
-      "strength"        : float           Π( Pl(t) | t )
+      "posterior_probability"        : float           posterior_probability of the plausible interval
       "rb_ratio"        : np.ndarray      RB values on the grid
       "lambda_grid"     : np.ndarray      λ grid
       "log_m_t"         : float           log m(t)
       "credible_region" : (lower, upper) | None
     """
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha, scale, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha, scale, t, n_sample)
 
     lambda_grid = np.linspace(lambda_min, lambda_max, n_grid)
     rb, log_m_t = rb_ratio_fixed_b(lambda_grid, t, alpha, scale, b, n_sample)
@@ -205,14 +204,14 @@ def rb_plausible_interval_fixed_b(
     # RB estimate
     rb_estimate = float(lambda_grid[np.argmax(rb)])
 
-    # strength  S(t) = Π( Pl(t) | t )
+    # posterior probability  S(t) = Π( Pl(t) | t )
     log_integrated_lik = np.array(
         [_log_lik(t, lam, b, n_sample) for lam in lambda_grid]
     )
     log_post  = _posterior_log_probs_on_grid(lambda_grid, log_integrated_lik,
                                               alpha, scale)
     post_probs = np.exp(log_post)
-    strength   = float(post_probs[plausible_mask].sum())
+    posterior_probability   = float(post_probs[plausible_mask].sum())
 
     # optional γ-credible RB region
     credible_region = None
@@ -226,7 +225,7 @@ def rb_plausible_interval_fixed_b(
     return {
         "interval":        (float(pl_lower), float(pl_upper)),
         "rb_estimate":     rb_estimate,
-        "strength":        strength,
+        "posterior_probability":        posterior_probability,
         "rb_ratio":        rb,
         "lambda_grid":     lambda_grid,
         "log_m_t":         log_m_t,
@@ -318,7 +317,7 @@ def rb_plausible_interval_variable_b(
     dict  (same keys as rb_plausible_interval_fixed_b)
     """
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
 
     lambda_grid = np.linspace(lambda_min, lambda_max, n_grid)
     rb, log_m_t = rb_ratio_variable_b(
@@ -337,7 +336,7 @@ def rb_plausible_interval_variable_b(
     # RB estimate
     rb_estimate = float(lambda_grid[np.argmax(rb)])
 
-    # strength
+    # posterior probability
     log_integrated_lik = np.array(
         [_log_lik_vb(t, lam, alpha_b, scale_b, n_sample)
          for lam in lambda_grid]
@@ -345,7 +344,7 @@ def rb_plausible_interval_variable_b(
     log_post   = _posterior_log_probs_on_grid(lambda_grid, log_integrated_lik,
                                                alpha_lam, scale_lam)
     post_probs = np.exp(log_post)
-    strength   = float(post_probs[plausible_mask].sum())
+    posterior_probability   = float(post_probs[plausible_mask].sum())
 
     # optional γ-credible RB region
     credible_region = None
@@ -359,7 +358,7 @@ def rb_plausible_interval_variable_b(
     return {
         "interval":        (float(pl_lower), float(pl_upper)),
         "rb_estimate":     rb_estimate,
-        "strength":        strength,
+        "posterior_probability":        posterior_probability,
         "rb_ratio":        rb,
         "lambda_grid":     lambda_grid,
         "log_m_t":         log_m_t,
@@ -380,7 +379,7 @@ def rb_plausible_interval_fixed_b_fast_accurate(
     rb_cutoff: float = 1.0,
 ) -> dict:
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha, scale, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha, scale, t, n_sample)
 
     # ── Phase 1: COARSE grid — find interval endpoints ──────────────────────
     grid_coarse = np.linspace(lambda_min, lambda_max, n_grid_coarse)
@@ -442,7 +441,7 @@ def rb_plausible_interval_variable_b_fast_accurate(
     refine_width: float = 0.05,
 ) -> dict:
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
 
     # ── Phase 1: COARSE grid — find boundary brackets ───────────────────────
     grid_coarse = np.linspace(lambda_min, lambda_max, n_grid_coarse)
@@ -501,7 +500,7 @@ def strength_at_a_point_fixed_b(
     n_grid: int = 5_000
 ) -> dict:
     """
-    Relative belief ratio and evidence for/against a \lambda_0 
+    Relative belief ratio and evidence for/against a lambda_0 
     for λ — fixed-background model.
 
     Strength of evidence  Pl(t) = { λ : RB(λ | t) < RB(λ_0 | t) }
@@ -524,7 +523,7 @@ def strength_at_a_point_fixed_b(
     """
     
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
 
     lambda_grid = np.linspace(lambda_min, lambda_max, n_grid)
     cutoff = rb_ratio_fixed_b(
@@ -585,7 +584,7 @@ def strength_at_a_point_variable_b(
     n_grid: int = 5_000
 ) -> dict:
     """
-    Relative belief ratio and evidence for/against a \lambda_0 
+    Relative belief ratio and evidence for/against a lambda_0 
     for λ — variable-background model.
 
     Strength of evidence  Pl(t) = { λ : RB(λ | t) < RB(λ_0 | t) }
@@ -612,7 +611,7 @@ def strength_at_a_point_variable_b(
     """
     
     if lambda_max is None:
-        lambda_max = auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
+        lambda_max = _auto_lambda_max(alpha_lam, scale_lam, t, n_sample)
 
     lambda_grid = np.linspace(lambda_min, lambda_max, n_grid)
     cutoff = rb_ratio_variable_b(
