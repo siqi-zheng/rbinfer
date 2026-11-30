@@ -1,5 +1,7 @@
 # rbinfer
 
+***NEW!*** All codes to reproduce the examples are under the branch [`2nd-draft-example-codes`](https://github.com/siqi-zheng/rbinfer/tree/2nd-draft-example-codes)
+
 A Python library for **Relative Belief (RB) inference** in Poisson signal-plus-background counting experiments, implementing the Evans (2015) framework.
 
 The library covers the full workflow: prior elicitation → experimental design (sample size calculation) → prior-data conflict checking → RB ratio computation → plausible intervals → bias-in-favor / bias-against.
